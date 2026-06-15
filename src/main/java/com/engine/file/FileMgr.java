@@ -26,17 +26,34 @@ public class FileMgr {
     }
 
     /*
-     * 将数据写到文件中
+     * 将缓存content中的数据写到文件中     
      */
-    public void write(BlockId blockId, Page content) {
+    public synchronized void write(BlockId blockId, Page content) {
+        try {
+            RandomAccessFile f = getFile(blockId.fileName());
+            // 设定文件读写位置到 blockId指定的块
+            f.seek(blockId.blockNum() * blockSize);
+            // 将ByteBuffer写入文件
+            f.getChannel().write(content.contents());
+        } catch (IOException e) {
+            throw new RuntimeException("FileMgr write Exception");
+        }
 
     }
 
     /*
      * 把数据读到content中返回
      */
-    public void read(BlockId blockId, Page content) {
-
+    public synchronized void read(BlockId blockId, Page content) {
+        try {
+            RandomAccessFile f = getFile(blockId.fileName());
+            // 设定文件读写位置到 blockId指定的块
+            f.seek(blockId.blockNum() * blockSize);
+            // 将ByteBuffer写入文件
+            f.getChannel().read(content.contents());
+        } catch (IOException e) {
+            throw new RuntimeException("FileMgr read Exception");
+        }
     }
 
     /*
@@ -56,10 +73,20 @@ public class FileMgr {
      * 这里相当于把文件扩充，从write中剥离了出来
      * 扩容就是扩容，写入就是写入
      */
-    public BlockId append(String fileName){
-
+    public synchronized BlockId append(String fileName) {
+        try {
+            RandomAccessFile f = getFile(fileName);
+            int fileLength = this.length(fileName);
+            // 将文件指针置于文件末尾
+            f.seek(fileLength * this.blockSize);
+            // 写入一个blockSize大小的数据，使得文件扩容
+            byte[] b = new byte[this.blockSize];
+            f.write(b);
+        } catch (IOException e) {
+            throw new RuntimeException("FileMgr append Exception");
+        }
         return null;
-    }   
+    }
 
     private RandomAccessFile getFile(String fileName) throws IOException {
         RandomAccessFile f = this.openFiles.get(fileName);

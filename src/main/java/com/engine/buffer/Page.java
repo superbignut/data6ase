@@ -9,7 +9,7 @@ import java.nio.charset.StandardCharsets;
  */
 public class Page {
 
-    private ByteBuffer bb;
+    private final ByteBuffer bb; // bb 是一个固定大小的（blockSize）字节缓冲区
     public final static Charset CharacterSet = StandardCharsets.US_ASCII;
 
     public Page(int blockSize) {
@@ -70,6 +70,14 @@ public class Page {
         bb.get(bytes);
         // 返回
         return bytes;
+    }
+
+    /*
+     * 返回全部缓冲数组
+     */
+    public ByteBuffer contents(){
+        bb.position(0);
+        return bb;
     }
 
 
