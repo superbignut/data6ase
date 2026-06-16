@@ -7,8 +7,7 @@ import java.nio.charset.StandardCharsets;
 /*
  * page 只将功能为：缓存数据 int 类型、 string类型的写入和读取
  * 
- * int类型只有辅助作用，主要是string类型（bytes类型），用来作为关键内容的写入
- * 
+ * int类型只有辅助作用，主要是string类型（byte[]类型），用来作为关键内容的写入 * 
  * 其中日志模块，用到的就都是 byte[] 的写入
  */
 public class Page {
