@@ -57,7 +57,7 @@ public class FileMgr {
     }
 
     /*
-     * 返回当前文件的长度 / blockSize
+     * 返回文件的长度 / blockSize, 也就是这个文件的block块数
      */
     public int length(String fileName) {
         try {
@@ -76,6 +76,7 @@ public class FileMgr {
     public synchronized BlockId append(String fileName) {
         try {
             RandomAccessFile f = getFile(fileName);
+            // 这里可以看到 blockId 是从0 开始的
             int fileLength = this.length(fileName);
             // 将文件指针置于文件末尾
             f.seek(fileLength * this.blockSize);
@@ -96,6 +97,11 @@ public class FileMgr {
             openFiles.put(fileName, f);
         }
         return f;
+    }
+
+
+    public int blockSize(){
+        return blockSize;
     }
 
 }
